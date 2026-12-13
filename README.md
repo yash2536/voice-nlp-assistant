@@ -1,3 +1,5 @@
+## 🌐 Live Demo
+**Try the live application here:** [https://pythonanywhere.com](https://pythonanywhere.com)
 # 🎙️ Multilingual Voice-to-Text & NLP Studio
 
 A full-stack **Django + NLP web application** that converts spoken Hindi and English audio into text in real time and performs instant Natural Language Processing tasks through a modern dark-themed interface.
