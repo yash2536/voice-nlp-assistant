@@ -3,100 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Voice & NLP Studio</title>
+    <title>Multilingual Voice-to-Text Assistant</title>
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617); color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .card { background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(16px); width: 100%; max-width: 680px; border-radius: 22px; border: 1px solid rgba(148, 163, 184, 0.18); box-shadow: 0 25px 60px rgba(0,0,0,0.6); overflow: hidden; }
-        .header { background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(168,85,247,0.2)); padding: 24px; text-align: center; border-bottom: 1px solid rgba(148, 163, 184, 0.15); }
-        .badge { display: inline-block; background: rgba(99, 102, 241, 0.25); color: #a5b4fc; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; letter-spacing: 1px; margin-bottom: 8px; border: 1px solid rgba(165, 180, 252, 0.3); }
-        .header h2 { margin: 0; font-size: 23px; background: linear-gradient(90deg, #fff, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .header p { margin: 6px 0 0; font-size: 13px; color: #94a3b8; }
-        .body { padding: 26px; }
-        .voice-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(15, 23, 42, 0.7); padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.15); margin-bottom: 20px; }
-        select, textarea { width: 100%; padding: 12px 14px; background: rgba(15, 23, 42, 0.85); color: #f1f5f9; border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 12px; font-size: 15px; outline: none; transition: 0.2s; }
-        select:focus, textarea:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
-        .voice-bar select { width: auto; padding: 8px 12px; }
-        .mic-btn { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35); transition: 0.2s; }
-        .mic-btn:hover { transform: translateY(-1px); }
-        .mic-btn.listening { background: #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.6); animation: pulse 1.2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-        .clear-btn { margin-left: auto; background: rgba(51, 65, 85, 0.8); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.2); padding: 8px 12px; border-radius: 9px; font-size: 13px; cursor: pointer; }
-        .clear-btn:hover { background: #475569; color: #fff; }
-        .status { font-size: 13px; color: #94a3b8; }
-        .label-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-        label { font-weight: 600; color: #cbd5e1; font-size: 13px; letter-spacing: 0.3px; }
-        .counter { font-size: 12px; color: #818cf8; font-weight: 600; }
-        .field { margin-bottom: 18px; }
-        .submit-btn { width: 100%; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4); transition: 0.2s; }
-        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(99, 102, 241, 0.55); }
-        .result-box { margin-top: 22px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-left: 4px solid #10b981; padding: 16px; border-radius: 12px; }
-        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .result-header h4 { margin: 0; font-size: 12px; color: #34d399; text-transform: uppercase; letter-spacing: 1px; }
-        .action-btn { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px; transition: 0.2s; }
-        .action-btn:hover { background: #10b981; color: #022c22; }
-        .result-box p { margin: 0; font-size: 17px; font-weight: 500; color: #ecfdf5; line-height: 1.5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { background: #1e293b; width: 100%; max-width: 720px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #334155; }
+        .header { background: linear-gradient(135deg, #3b82f6, #6366f1); padding: 22px; text-align: center; }
+        .header h1 { font-size: 22px; margin-bottom: 5px; }
+        .header p { font-size: 13px; color: #e0e7ff; }
+        .body-content { padding: 24px; }
+        .controls-row { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #334155; }
+        select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; cursor: pointer; outline: none; }
+        select { background: #1e293b; color: #f8fafc; }
+        .btn-mic { background: #ef4444; color: #fff; border: none; font-weight: 600; }
+        .btn-mic.listening { background: #10b981; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+        .btn-clear { background: #334155; color: #cbd5e1; margin-left: auto; }
+        .label-row { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
+        textarea { width: 100%; height: 140px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 15px; line-height: 1.5; resize: vertical; margin-bottom: 18px; }
+        textarea:focus { border-color: #3b82f6; outline: none; }
+        .task-select { width: 100%; margin-bottom: 14px; padding: 12px; background: #0f172a; }
+        .btn-run { width: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 600; border-radius: 10px; margin-bottom: 20px; }
+        .btn-run:disabled { opacity: 0.6; cursor: not-allowed; }
+        .result-box { background: #0f172a; border: 1px solid #10b981; border-radius: 10px; padding: 16px; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .result-title { font-size: 12px; color: #10b981; font-weight: 700; text-transform: uppercase; }
+        .action-btns { display: flex; gap: 8px; }
+        .btn-small { padding: 5px 10px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+        .result-text { font-size: 15px; line-height: 1.6; color: #e2e8f0; white-space: pre-wrap; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="header">
-            <span class="badge">✨ AI POWERED NLP STUDIO</span>
-            <h2>🎙️ Multilingual Voice-to-Text Assistant</h2>
-            <p>Speak in Hindi or English & run real-time AI language tasks</p>
+<div class="container">
+    <div class="header">
+        <h1>🎙️ Multilingual Voice-to-Text Assistant</h1>
+        <p>Speak, transcribe, translate, summarize & analyze sentiment with AI</p>
+    </div>
+    <div class="body-content">
+        <div class="controls-row">
+            <select id="voice-lang">
+                <option value="en-IN">English (India)</option>
+                <option value="en-US">English (US)</option>
+                <option value="hi-IN">Hindi (हिन्दी)</option>
+            </select>
+            <button type="button" id="mic-btn" class="btn-mic" onclick="toggleRecording()">🎤 Start Speaking</button>
+            <span id="status-text" style="font-size: 13px; color: #94a3b8;">Ready to listen...</span>
+            <button type="button" class="btn-clear" onclick="clearAll()">🗑️ Clear</button>
         </div>
-        <div class="body">
-            <div class="voice-bar">
-                <select id="voiceLang"><option value="en-US">🇺🇸 English (US)</option><option value="hi-IN">🇮🇳 Hindi (हिंदी)</option></select>
-                <button type="button" id="micBtn" class="mic-btn">🎤 Start Speaking</button>
-                <span id="statusText" class="status">Ready to listen...</span>
-                <button type="button" id="clearBtn" class="clear-btn">🗑️ Clear</button>
+
+        <div class="label-row">
+            <span>Input Text / Transcript</span>
+            <span id="word-counter">0 words | 0 chars</span>
+        </div>
+        <textarea id="input-text" placeholder="Click 'Start Speaking' or type/paste your text here..." oninput="updateCounter()"></textarea>
+
+        <div class="label-row"><span>Choose AI Task</span></div>
+        <select id="ai-task" class="task-select">
+            <option value="summarize">📝 Smart Text Summarization</option>
+            <option value="translate_hi">🌐 Translate to Hindi (हिन्दी)</option>
+            <option value="translate_en">🌐 Translate to English</option>
+            <option value="sentiment">🎭 Deep Sentiment Analysis</option>
+        </select>
+
+        <button type="button" id="run-btn" class="btn-run" onclick="runAI()">Run AI Analysis ✨</button>
+
+        <div class="result-box">
+            <div class="result-header">
+                <span class="result-title">✨ AI Result</span>
+                <div class="action-btns">
+                    <button type="button" class="btn-small" onclick="speakResult()">🔊 Listen</button>
+                    <button type="button" class="btn-small" onclick="copyResult()">📋 Copy</button>
+                </div>
             </div>
-            <form method="POST">
-                {% csrf_token %}
-                <div class="field">
-                    <div class="label-row"><label>INPUT TEXT / TRANSCRIPT</label><span id="wordCounter" class="counter">0 words | 0 chars</span></div>
-                    <textarea name="input_text" id="inputText" rows="4" placeholder="Click 'Start Speaking' or type your text here..." required>{{ input_text }}</textarea>
-                </div>
-                <div class="field">
-                    <div class="label-row"><label>CHOOSE AI TASK</label></div>
-                    <select name="task">
-                        <option value="sentiment" {% if selected_task == "sentiment" %}selected{% endif %}>😊 Sentiment Analysis (Positive / Negative)</option>
-                        <option value="to_hindi" {% if selected_task == "to_hindi" %}selected{% endif %}>🇮🇳 Translate to Hindi</option>
-                        <option value="to_english" {% if selected_task == "to_english" %}selected{% endif %}>🇬🇧 Translate to English</option>
-                        <option value="summarize" {% if selected_task == "summarize" %}selected{% endif %}>📝 Smart Text Summarizer</option>
-                        <option value="keywords" {% if selected_task == "keywords" %}selected{% endif %}>🔑 Extract Top Keywords</option>
-                    </select>
-                </div>
-                <button type="submit" class="submit-btn">Run AI Analysis 🚀</button>
-            </form>
-            {% if result %}
-            <div class="result-box">
-                <div class="result-header">
-                    <h4>⚡ AI Output</h4>
-                    <div><button type="button" id="speakBtn" class="action-btn">🔊 Listen</button><button type="button" id="copyBtn" class="action-btn">📋 Copy</button></div>
-                </div>
-                <p id="resultText">{{ result }}</p>
-            </div>
-            {% endif %}
+            <div id="result-output" class="result-text">Your AI output will appear here...</div>
         </div>
     </div>
-    <script>
-        const micBtn = document.getElementById("micBtn"), clearBtn = document.getElementById("clearBtn"), inputText = document.getElementById("inputText"), statusText = document.getElementById("statusText"), voiceLang = document.getElementById("voiceLang"), wordCounter = document.getElementById("wordCounter");
-        function updateCounter() { const t = inputText.value.trim(); wordCounter.innerText = `${t ? t.split(/\s+/).length : 0} words | ${inputText.value.length} chars`; }
-        inputText.addEventListener("input", updateCounter); updateCounter();
-        clearBtn.addEventListener("click", () => { inputText.value = ""; updateCounter(); statusText.innerText = "Cleared."; });
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-            const rec = new SR();
-            micBtn.onclick = () => { rec.lang = voiceLang.value; rec.start(); statusText.innerText = "Listening... 🎧"; micBtn.classList.add("listening"); };
-            rec.onresult = (e) => { inputText.value = (inputText.value + " " + e.results[0][0].transcript).trim(); updateCounter(); statusText.innerText = "Captured! ✅"; };
-            rec.onerror = (e) => { statusText.innerText = "Error: " + e.error; };
-            rec.onend = () => { micBtn.classList.remove("listening"); };
+</div>
+
+<script>
+    function updateCounter() {
+        const text = document.getElementById("input-text").value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        document.getElementById("word-counter").innerText = `${words} words | ${text.length} chars`;
+    }
+
+    let recognition, isRecording = false;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + ' ';
+            }
+            if (finalTranscript) {
+                document.getElementById("input-text").value += finalTranscript;
+                updateCounter();
+            }
+        };
+        recognition.onerror = (e) => {
+            document.getElementById("status-text").innerText = "Mic error: " + e.error;
+            stopRecordingUI();
+        };
+    }
+
+    function toggleRecording() {
+        if (!recognition) return alert("Use Chrome or Edge for Voice Recognition.");
+        if (!isRecording) {
+            recognition.lang = document.getElementById("voice-lang").value;
+            recognition.start();
+            isRecording = true;
+            const btn = document.getElementById("mic-btn");
+            btn.innerText = "⏹️ Stop Speaking";
+            btn.classList.add("listening");
+            document.getElementById("status-text").innerText = "Listening...";
+        } else {
+            recognition.stop();
+            stopRecordingUI();
         }
-        const speakBtn = document.getElementById("speakBtn"), copyBtn = document.getElementById("copyBtn"), resultText = document.getElementById("resultText");
-        if (speakBtn && resultText) speakBtn.onclick = () => { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(resultText.innerText); u.lang = /[^\x00-\x7F]/.test(resultText.innerText) ? "hi-IN" : "en-US"; window.speechSynthesis.speak(u); };
-        if (copyBtn && resultText) copyBtn.onclick = () => { navigator.clipboard.writeText(resultText.innerText); copyBtn.innerText = "✅ Copied!"; setTimeout(() => copyBtn.innerText = "📋 Copy", 1500); };
-    </script>
+    }
+
+    function stopRecordingUI() {
+        isRecording = false;
+        const btn = document.getElementById("mic-btn");
+        btn.innerText = "🎤 Start Speaking";
+        btn.classList.remove("listening");
+        document.getElementById("status-text").innerText = "Stopped.";
+    }
+
+    async function runAI() {
+        const text = document.getElementById("input-text").value.trim();
+        const task = document.getElementById("ai-task").value;
+        const btn = document.getElementById("run-btn");
+        const output = document.getElementById("result-output");
+
+        if (!text) {
+            output.innerText = "⚠️ Please speak or enter some text first!";
+            return;
+        }
+        btn.innerText = "⏳ Processing AI...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch("/analyze/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+                body: JSON.stringify({ text: text, task: task })
+            });
+            const data = await response.json();
+            output.innerText = data.result || data.error || "Something went wrong.";
+        } catch (err) {
+            output.innerText = "❌ Connection error. Check your urls.py path.";
+        } finally {
+            btn.innerText = "Run AI Analysis ✨";
+            btn.disabled = false;
+        }
+    }
+
+    function clearAll() {
+        document.getElementById("input-text").value = "";
+        document.getElementById("result-output").innerText = "Your AI output will appear here...";
+        updateCounter();
+    }
+
+    function copyResult() {
+        navigator.clipboard.writeText(document.getElementById("result-output").innerText);
+        alert("Copied!");
+    }
+
+    function speakResult() {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("result-output").innerText));
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            for (let cookie of document.cookie.split(';')) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
 </body>
 </html>
