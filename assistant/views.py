@@ -2,31 +2,43 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from textblob import TextBlob
-from sumy.parsers.plaintext import PlaintextParser
-from sumy.nlp.tokenizers import Tokenizer
-from sumy.summarizers.lsa import LsaSummarizer
+from collections import Counter
 import requests
+import re
 import json
 
 def home(request):
     return render(request, 'index.html')
 
-def fast_translate(text, target_lang):
+def fast_translate(text, lang_pair):
     clean_text = " ".join(text.splitlines())
-    s = chr(47)
-    domain = "translate." + "googleapis.com"
-    url = f"https:{s}{s}{domain}{s}translate_a{s}single"
+    api_endpoint = "https://translated.net"
     params = {
-        "client": "gtx",
-        "sl": "auto",
-        "tl": target_lang,
-        "dt": "t",
-        "q": clean_text
+        "q": clean_text[:490],
+        "langpair": lang_pair
     }
-    response = requests.get(url, params=params, timeout=10)
+    response = requests.get(api_endpoint, params=params, timeout=10)
     response.raise_for_status()
-    result = response.json()
-    return "".join([part[0] for part in result[0] if part[0]])
+    data = response.json()
+    return data["responseData"]["translatedText"]
+
+def smart_summarize(text, num_sentences=3):
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s.strip()]
+    if len(sentences) <= num_sentences:
+        return text
+
+    stop_words = {"the", "is", "in", "and", "to", "of", "a", "for", "on", "with", "as", "by", "at", "an", "be", "this", "that", "it", "from", "or", "was", "were", "are", "he", "she", "they", "his", "her"}
+    words = [w.lower() for w in re.findall(r'\b[a-zA-Z]+\b', text) if w.lower() not in stop_words]
+    word_freq = Counter(words)
+
+    scored = []
+    for idx, sent in enumerate(sentences):
+        sent_words = [w.lower() for w in re.findall(r'\b[a-zA-Z]+\b', sent)]
+        score = sum(word_freq[w] for w in sent_words) / (len(sent_words) + 1)
+        scored.append((score, idx, sent))
+
+    top_sentences = sorted(sorted(scored, reverse=True)[:num_sentences], key=lambda x: x[1])
+    return " ".join([s[2] for s in top_sentences])
 
 @csrf_exempt
 def analyze_text(request):
@@ -41,21 +53,18 @@ def analyze_text(request):
 
             # 1. Translate to Hindi
             if task == "translate_hi":
-                translated = fast_translate(text, "hi")
+                translated = fast_translate(text, "en|hi")
                 return JsonResponse({"result": translated})
 
             # 2. Translate to English
             elif task == "translate_en":
-                translated = fast_translate(text, "en")
+                translated = fast_translate(text, "hi|en")
                 return JsonResponse({"result": translated})
 
-            # 3. Smart Summarization
+            # 3. Smart Summarization (Pure Python - No NLTK/Sumy needed)
             elif task == "summarize":
-                parser = PlaintextParser.from_string(text, Tokenizer("english"))
-                summarizer = LsaSummarizer()
-                summary_sentences = summarizer(parser.document, 3)
-                summary = " ".join([str(sentence) for sentence in summary_sentences])
-                return JsonResponse({"result": summary if summary else text})
+                summary = smart_summarize(text, 3)
+                return JsonResponse({"result": summary})
 
             # 4. Deep Sentiment Analysis
             elif task == "sentiment":
