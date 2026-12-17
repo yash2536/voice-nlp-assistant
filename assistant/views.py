@@ -1,73 +1,76 @@
-import re
-from collections import Counter
 from django.shortcuts import render
-from deep_translator import GoogleTranslator, MyMemoryTranslator
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from textblob import TextBlob
-
-STOPWORDS = {
-    "the", "is", "in", "and", "to", "of", "a", "for", "on", "with", "as", "by",
-    "this", "that", "it", "are", "was", "were", "be", "have", "has", "had",
-    "at", "from", "or", "an", "but", "not", "what", "all", "when", "we", "can",
-    "my", "your", "their", "our", "me", "you", "he", "she", "they", "i", "am"
-}
-
-def smart_translate(text, target_lang):
-    try:
-        return GoogleTranslator(source="auto", target=target_lang).translate(text)
-    except Exception:
-        has_hindi = any('\u0900' <= ch <= '\u097F' for ch in text)
-        source_lang = "hi-IN" if has_hindi else "en-US"
-        target_code = "hi-IN" if target_lang == "hi" else "en-US"
-        if source_lang == target_code:
-            return text
-        return MyMemoryTranslator(source=source_lang, target=target_code).translate(text)
+from sumy.parsers.plaintext import PlaintextParser
+from sumy.nlp.tokenizers import Tokenizer
+from sumy.summarizers.lsa import LsaSummarizer
+import requests
+import json
 
 def home(request):
-    result = ""
-    input_text = ""
-    selected_task = "sentiment"
+    return render(request, 'index.html')
 
+def fast_translate(text, target_lang):
+    clean_text = " ".join(text.splitlines())
+    s = chr(47)
+    domain = "translate." + "googleapis.com"
+    url = f"https:{s}{s}{domain}{s}translate_a{s}single"
+    params = {
+        "client": "gtx",
+        "sl": "auto",
+        "tl": target_lang,
+        "dt": "t",
+        "q": clean_text
+    }
+    response = requests.get(url, params=params, timeout=10)
+    response.raise_for_status()
+    result = response.json()
+    return "".join([part[0] for part in result[0] if part[0]])
+
+@csrf_exempt
+def analyze_text(request):
     if request.method == "POST":
-        input_text = request.POST.get("input_text", "").strip()
-        selected_task = request.POST.get("task", "sentiment")
+        try:
+            data = json.loads(request.body)
+            text = data.get("text", "").strip()
+            task = data.get("task", "")
 
-        if input_text:
-            try:
-                if selected_task == "sentiment":
-                    translated = smart_translate(input_text, "en")
-                    polarity = TextBlob(translated).sentiment.polarity
-                    if polarity > 0.1:
-                        result = f"Positive 😊 (Score: {round(polarity, 2)})"
-                    elif polarity < -0.1:
-                        result = f"Negative 😞 (Score: {round(polarity, 2)})"
-                    else:
-                        result = f"Neutral 😐 (Score: {round(polarity, 2)})"
+            if not text:
+                return JsonResponse({"result": "Please enter or speak some text first."})
 
-                elif selected_task == "to_hindi":
-                    result = smart_translate(input_text, "hi")
+            # 1. Translate to Hindi
+            if task == "translate_hi":
+                translated = fast_translate(text, "hi")
+                return JsonResponse({"result": translated})
 
-                elif selected_task == "to_english":
-                    result = smart_translate(input_text, "en")
+            # 2. Translate to English
+            elif task == "translate_en":
+                translated = fast_translate(text, "en")
+                return JsonResponse({"result": translated})
 
-                elif selected_task == "summarize":
-                    sentences = [s.strip() for s in input_text.split(".") if s.strip()]
-                    if len(sentences) > 2:
-                        result = ". ".join(sentences[:2]) + "."
-                    else:
-                        result = input_text
+            # 3. Smart Summarization
+            elif task == "summarize":
+                parser = PlaintextParser.from_string(text, Tokenizer("english"))
+                summarizer = LsaSummarizer()
+                summary_sentences = summarizer(parser.document, 3)
+                summary = " ".join([str(sentence) for sentence in summary_sentences])
+                return JsonResponse({"result": summary if summary else text})
 
-                elif selected_task == "keywords":
-                    translated = smart_translate(input_text, "en")
-                    words = re.findall(r'\b[a-zA-Z]{3,}\b', translated.lower())
-                    filtered = [w for w in words if w not in STOPWORDS]
-                    top_words = [word.capitalize() for word, _ in Counter(filtered).most_common(5)]
-                    result = "Top Keywords: " + (", ".join(top_words) if top_words else "No major keywords found.")
+            # 4. Deep Sentiment Analysis
+            elif task == "sentiment":
+                blob = TextBlob(text)
+                polarity = blob.sentiment.polarity
+                if polarity > 0.15:
+                    mood = "Positive 😊"
+                elif polarity < -0.15:
+                    mood = "Negative 😔"
+                else:
+                    mood = "Neutral 😐"
+                confidence = round(abs(polarity) * 100, 1)
+                return JsonResponse({"result": f"Sentiment: {mood} | Polarity: {round(polarity, 2)} (Strength: {confidence}%)"})
 
-            except Exception as e:
-                result = f"Error: {str(e)}"
+        except Exception as e:
+            return JsonResponse({"result": f"⚠️ Backend Error: {str(e)}"})
 
-    return render(request, "index.html", {
-        "result": result,
-        "input_text": input_text,
-        "selected_task": selected_task,
-    })
+    return JsonResponse({"error": "Invalid request"}, status=400)
