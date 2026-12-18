@@ -1,40 +1,54 @@
-## 🌐 Live Demo
-**Try the live application here:** [https://pythonanywhere.com](https://pythonanywhere.com)
-# 🎙️ Multilingual Voice-to-Text & NLP Studio
+# 🎙️ Multilingual Voice-to-Text & NLP Assistant
 
-A full-stack **Django + NLP web application** that converts spoken Hindi and English audio into text in real time and performs instant Natural Language Processing tasks through a modern dark-themed interface.
+An AI-powered web application built with **Django** that converts live speech into text and performs real-time **Language Translation**, **Smart Text Summarization**, and **Deep Sentiment Analysis** with Text-to-Speech output.
+
+🔗 **Live Demo:** [RENDER_LINK_](https://voice-nlp-assistant.onrender.com)]
+
+---
 
 ## ✨ Key Features
-- **Multilingual Speech-to-Text:** Real-time voice recognition supporting **English (`en-US`)** and **Hindi (`hi-IN`)** via the browser Web Speech API.
-- **Sentiment Analysis:** Analyzes text emotion (**Positive, Negative, or Neutral**) with polarity scoring using `TextBlob`.
-- **Bi-Directional Translation:** Seamless **Hindi ↔ English** translation powered by `deep-translator` with an automatic fallback engine.
-- **Smart Text Summarization:** Extracts key sentences to condense long paragraphs quickly.
-- **Keyword Extraction:** Identifies the top 5 most important keywords from any input text.
-- **Interactive Output Tools:** Built-in **Text-to-Speech (`Listen`)**, one-click **Copy**, **Clear**, and live **Word/Character Counter**.
+
+- **🎤 Multilingual Speech-to-Text:** Real-time voice recognition supporting English (`en-IN`, `en-US`) and Hindi (`hi-IN`) using the Web Speech API.
+- **🌐 Instant Translation:** Seamless two-way translation between English and Hindi.
+- **📝 Smart Text Summarization:** Extractive frequency-based NLP summarizer that condenses long paragraphs into key takeaways.
+- **🎭 Deep Sentiment Analysis:** Evaluates emotional tone (`Positive 😊`, `Negative 😔`, `Neutral 😐`) along with polarity score and confidence percentage using `TextBlob`.
+- **🔊 Listen & Copy Controls:** Built-in Text-to-Speech (`speechSynthesis`) playback, one-click clipboard copy, and live word/character counter.
+
+---
 
 ## 🛠️ Tech Stack
-- **Backend:** Python, Django
-- **NLP & Translation:** TextBlob, Deep-Translator
-- **Frontend:** HTML5, Custom CSS3 (Glassmorphism UI), Vanilla JavaScript (Web Speech & SpeechSynthesis APIs)
 
-## 🚀 How to Run Locally
+- **Backend:** Python, Django, Gunicorn, WhiteNoise
+- **NLP & AI:** TextBlob, Web Speech API, MyMemory Translation API
+- **Frontend:** HTML5, CSS3 (Dark Mode UI), Vanilla JavaScript
+- **Deployment:** Render Cloud
+
+---
+
+## 🚀 Run Locally
+
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone [YAHAN_GITHUB_REPO_LINK_PASTE_KAREIN]
    cd voice-nlp-assistant
    ```
+
 2. **Create and activate a virtual environment:**
    ```bash
    python -m venv venv
+   # Windows:
    venv\Scripts\activate
+   # macOS/Linux:
+   source venv/bin/activate
    ```
+
 3. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-4. **Start the Django development server:**
+
+4. **Start the Django server:**
    ```bash
    python manage.py runserver
    ```
-5. Open `http://127.0.0` in Google Chrome or Microsoft Edge.
-6.
+   Open localhost port `8000` in your browser (Chrome or Edge recommended for Voice Recognition).
