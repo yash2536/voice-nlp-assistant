@@ -1,9 +1,10 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from deep_translator import GoogleTranslator, MyMemoryTranslator
 from textblob import TextBlob
 from collections import Counter
+from urllib.parse import quote
+import requests
 import re
 import json
 
@@ -11,25 +12,38 @@ def home(request):
     return render(request, 'index.html')
 
 def fast_translate(text, target_lang):
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    output_lines = []
-    for line in lines:
-        translated = ""
+    clean_text = " ".join(text.splitlines()).strip()
+    source_lang = "en" if target_lang == "hi" else "hi"
+
+    # 1. Primary: Lingva Public Mirror (No API key, works reliably on Render)
+    mirrors = ["lingva.ml", "https://thedaviddelta.com", "translate.plausibility.cloud"]
+    for host in mirrors:
         try:
-            translated = GoogleTranslator(source='auto', target=target_lang).translate(line)
+            url = f"https://{host}/api/v1/{source_lang}/{target_lang}/{quote(clean_text)}"
+            res = requests.get(url, timeout=8)
+            if res.status_code == 200:
+                translated = res.json().get("translation", "")
+                if translated:
+                    return translated
         except Exception:
-            translated = ""
-        
-        if not translated:
-            try:
-                src = "english" if target_lang == "hi" else "hindi"
-                tgt = "hindi" if target_lang == "hi" else "english"
-                translated = MyMemoryTranslator(source=src, target=tgt).translate(line[:450])
-            except Exception as e:
-                translated = f"[Translation Error: {str(e)}]"
-        
-        output_lines.append(translated)
-    return "\n".join(output_lines)
+            continue
+
+    # 2. Backup: MyMemory API
+    try:
+        pair = f"{source_lang}|{target_lang}"
+        r = requests.get(
+            "https://translated.net",
+            params={"q": clean_text[:490], "langpair": pair},
+            timeout=8
+        )
+        if r.status_code == 200:
+            translated = r.json().get("responseData", {}).get("translatedText", "")
+            if translated and "MYMEMORY WARNING" not in translated.upper():
+                return translated
+    except Exception:
+        pass
+
+    return "Translation service temporarily busy. Please try again in a few seconds."
 
 def smart_summarize(text, num_sentences=3):
     sentences = [s.strip() for s in re.split(r'(?<=[.!?।])\s+', text.strip()) if s.strip()]
