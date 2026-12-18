@@ -1,29 +1,38 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 from textblob import TextBlob
 from collections import Counter
-import requests
 import re
 import json
 
 def home(request):
     return render(request, 'index.html')
 
-def fast_translate(text, lang_pair):
-    clean_text = " ".join(text.splitlines())
-    api_endpoint = "https://translated.net"
-    params = {
-        "q": clean_text[:490],
-        "langpair": lang_pair
-    }
-    response = requests.get(api_endpoint, params=params, timeout=10)
-    response.raise_for_status()
-    data = response.json()
-    return data["responseData"]["translatedText"]
+def fast_translate(text, target_lang):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    output_lines = []
+    for line in lines:
+        translated = ""
+        try:
+            translated = GoogleTranslator(source='auto', target=target_lang).translate(line)
+        except Exception:
+            translated = ""
+        
+        if not translated:
+            try:
+                src = "english" if target_lang == "hi" else "hindi"
+                tgt = "hindi" if target_lang == "hi" else "english"
+                translated = MyMemoryTranslator(source=src, target=tgt).translate(line[:450])
+            except Exception as e:
+                translated = f"[Translation Error: {str(e)}]"
+        
+        output_lines.append(translated)
+    return "\n".join(output_lines)
 
 def smart_summarize(text, num_sentences=3):
-    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s.strip()]
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?।])\s+', text.strip()) if s.strip()]
     if len(sentences) <= num_sentences:
         return text
 
@@ -51,22 +60,15 @@ def analyze_text(request):
             if not text:
                 return JsonResponse({"result": "Please enter or speak some text first."})
 
-            # 1. Translate to Hindi
             if task == "translate_hi":
-                translated = fast_translate(text, "en|hi")
-                return JsonResponse({"result": translated})
+                return JsonResponse({"result": fast_translate(text, "hi")})
 
-            # 2. Translate to English
             elif task == "translate_en":
-                translated = fast_translate(text, "hi|en")
-                return JsonResponse({"result": translated})
+                return JsonResponse({"result": fast_translate(text, "en")})
 
-            # 3. Smart Summarization (Pure Python - No NLTK/Sumy needed)
             elif task == "summarize":
-                summary = smart_summarize(text, 3)
-                return JsonResponse({"result": summary})
+                return JsonResponse({"result": smart_summarize(text, 3)})
 
-            # 4. Deep Sentiment Analysis
             elif task == "sentiment":
                 blob = TextBlob(text)
                 polarity = blob.sentiment.polarity
@@ -78,6 +80,8 @@ def analyze_text(request):
                     mood = "Neutral 😐"
                 confidence = round(abs(polarity) * 100, 1)
                 return JsonResponse({"result": f"Sentiment: {mood} | Polarity: {round(polarity, 2)} (Strength: {confidence}%)"})
+
+            return JsonResponse({"result": f"Unknown task selected: {task}"})
 
         except Exception as e:
             return JsonResponse({"result": f"⚠️ Backend Error: {str(e)}"})
