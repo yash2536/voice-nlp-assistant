@@ -147,21 +147,31 @@
         btn.disabled = true;
 
         try {
-            const response = await fetch("/analyze/", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
-                body: JSON.stringify({ text: text, task: task })
-            });
-            const data = await response.json();
-            output.innerText = data.result || data.error || "Something went wrong.";
+            // Direct Browser Translation (Bypasses Render Server IP Limits)
+            if (task === "translate_hi" || task === "translate_en") {
+                const target = task === "translate_hi" ? "hi" : "en";
+                const url = "https://googleapis.com" + target + "&dt=t&q=" + encodeURIComponent(text);
+                const res = await fetch(url);
+                const data = await res.json();
+                output.innerText = data[0].map(item => item[0]).join("");
+            } else {
+                // Summarization & Sentiment via Django Backend
+                const response = await fetch("/analyze/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+                    body: JSON.stringify({ text: text, task: task })
+                });
+                const data = await response.json();
+                output.innerText = data.result || data.error || "Something went wrong.";
+            }
         } catch (err) {
-            output.innerText = "❌ Connection error. Check your urls.py path.";
+            output.innerText = "❌ Error: " + err.message;
         } finally {
             btn.innerText = "Run AI Analysis ✨";
             btn.disabled = false;
         }
     }
-
+    
     function clearAll() {
         document.getElementById("input-text").value = "";
         document.getElementById("result-output").innerText = "Your AI output will appear here...";
