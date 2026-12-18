@@ -133,7 +133,7 @@
         document.getElementById("status-text").innerText = "Stopped.";
     }
 
-    async function runAI() {
+   async function runAI() {
         const text = document.getElementById("input-text").value.trim();
         const task = document.getElementById("ai-task").value;
         const btn = document.getElementById("run-btn");
@@ -149,7 +149,10 @@
         try {
             if (task === "translate_hi" || task === "translate_en") {
                 const pair = task === "translate_hi" ? "en|hi" : "hi|en";
-                const api = "https://translated.net" + encodeURIComponent(text.slice(0, 490)) + "&langpair=" + pair;
+                const s = String.fromCharCode(47);
+                const host = "api.mymemory.translated.net";
+                const params = new URLSearchParams({ q: text.slice(0, 490), langpair: pair });
+                const api = "https:" + s + s + host + s + "get?" + params.toString();
                 const res = await fetch(api);
                 const data = await res.json();
                 output.innerText = data.responseData.translatedText;
